@@ -1,8 +1,8 @@
 feedparser==6.0.14
-PyYAML==6.0.3
+PyYAML==6.0.4
 PyGithub==2.10.0
 pytube==15.0.0
 python-dateutil==2.9.0.post0
-pyzotero==1.16.0
-markdownify==1.2.3
+pyzotero==1.17.0
+markdownify==1.2.4
 beautifulsoup4==4.15.0
