@@ -2,6 +2,7 @@ import os
 from datetime import datetime, timedelta
 from urllib.parse import quote
 
+import requests
 import yaml
 from github import Github, GithubException
 
@@ -203,6 +204,7 @@ class utils:
                     pr.edit(
                         body=f"{pr_body}\n\n✏️ Change the text in the Post Creator:\n{links}"
                     )
-                except GithubException as e:
+                # an HTTP or network error, a timeout too, only loses the links: the PR is already made
+                except (GithubException, requests.RequestException) as e:
                     print(f"Could not add the Post Creator links to {pr.html_url}: {e}")
             return True
