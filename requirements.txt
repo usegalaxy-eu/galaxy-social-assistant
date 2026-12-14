@@ -6,3 +6,4 @@ python-dateutil==4.0.0
 pyzotero==1.17.0
 markdownify==1.2.4
 beautifulsoup4==4.15.0
+requests==2.34.2
