@@ -1,3 +1,6 @@
+# Each new PR gets links to change its posts in the Post Creator; leave out to add no links
+post_creator: https://usegalaxy-eu.github.io/galaxy-social/
+
 json_feeds:
   - title: Galaxy News
     url: https://galaxyproject.org/news/feed.json

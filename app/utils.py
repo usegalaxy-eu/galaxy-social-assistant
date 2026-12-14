@@ -1,6 +1,8 @@
 import os
 from datetime import datetime, timedelta
+from urllib.parse import quote
 
+import requests
 import yaml
 from github import Github, GithubException
 
@@ -126,6 +128,7 @@ class utils:
                 sha=self.repo.get_branch("main").commit.sha,
             )
 
+        new_files = []
         for group_name, media_list in config.get("media", {}).items():
             config_dict = {"media": media_list}
             for key in ["mentions", "hashtags"]:
@@ -160,8 +163,9 @@ class utils:
                         )
                     break
             else:
+                new_files.append((f"{file_path}-{group_name}.md", media_list))
                 self.repo.create_file(
-                    path=f"{file_path}-{group_name}.md",
+                    path=new_files[-1][0],
                     message=f"Add {title} for {', '.join(media_list)}",
                     content=md_content,
                     branch=branch_name,
@@ -182,10 +186,25 @@ class utils:
                     head=branch_name,
                 )
                 print(f"PR created: {pr.html_url}")
-                return True
             except GithubException as e:
                 self.repo.get_git_ref(f"heads/{branch_name}").delete()
                 print(
                     f"Error in creating PR: {e.data.get('errors')[0].get('message')}\nRemoving branch {branch_name}"
                 )
                 return False
+
+            post_creator = self.configs.get("post_creator")
+            if post_creator:
+                # the links need the PR number, so they are added once the PR exists
+                links = "\n".join(
+                    f"- [{', '.join(media_list)}]({post_creator}?pr={pr.number}&file={quote(path, safe='')})"
+                    for path, media_list in new_files
+                )
+                try:
+                    pr.edit(
+                        body=f"{pr_body}\n\n✏️ Change the text in the Post Creator:\n{links}"
+                    )
+                # an HTTP or network error, a timeout too, only loses the links: the PR is already made
+                except (GithubException, requests.RequestException) as e:
+                    print(f"Could not add the Post Creator links to {pr.html_url}: {e}")
+            return True
